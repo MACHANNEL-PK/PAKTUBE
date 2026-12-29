@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PAKTube</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f0f0f;color:#fff}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;background:#181818;border-bottom:1px solid #303030}
+.logo{font-size:22px;font-weight:bold;color:#f00;cursor:pointer}
+.logo span{color:#fff}
+.sbox{flex:1;max-width:350px}
+.sbox input{width:100%;padding:8px 14px;border-radius:20px;border:1px solid #383838;background:#121212;color:#fff}
+button{background:#f00;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px;margin-left:5px}
+.sec{background:#272727}
+.wrap{max-width:1200px;margin:20px auto;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:16px}
+.card{background:#181818;border-radius:12px;overflow:hidden;border:1px solid #262626}
+.vid{width:100%;height:190px;background:#000;border:none;display:block}
+.info{padding:14px}
+.title{font-size:16px;font-weight:bold;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chl{display:flex;align-items:center;gap:8px;color:#ccc;font-size:14px}
+.av{width:28px;height:28px;border-radius:50%;background:#f00;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.flg svg{width:22px;height:15px;border-radius:2px;border:1px solid #555;vertical-align:middle}
+.sub{background:#fff;color:#0f0f0f;padding:6px 12px;font-size:12px}
+.sub.on{background:#303030;color:#aaa}
+.acts{display:flex;gap:6px;border-top:1px solid #2a2a2a;padding-top:10px}
+.abtn{background:#272727;color:#fff;padding:6px 8px;font-size:12px;flex:1;text-align:center;margin:0}
+.cbox{display:none;margin-top:10px;background:#121212;padding:10px;border-radius:8px}
+.crow{display:flex;gap:6px;margin-bottom:8px}
+.crow input{flex:1;padding:6px;border-radius:6px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:12px}
+.clist{max-height:90px;overflow-y:auto;font-size:12px;color:#ccc}
+.mod{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);justify-content:center;align-items:center;z-index:100}
+.box{background:#212121;padding:22px;border-radius:12px;width:90%;max-width:380px}
+.box input,.box select{width:100%;padding:9px;margin:6px 0 12px;background:#121212;border:1px solid #444;color:#fff;border-radius:6px}
+.qopt{display:flex;justify-content:space-between;background:#141414;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #333;cursor:pointer}
+.qopt:hover{border-color:#f00}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="q.value='';draw()">▶ <span id="sLogo">PAKTube</span></div>
+  <div class="sbox"><input id="q" placeholder="Search videos or channels..." onkeyup="draw()"></div>
+  <div>
+    <span id="bdg" style="font-size:13px;color:#ccc"></span>
+    <button class="sec" onclick="ren()">✏ Rename</button>
+    <button class="sec" onclick="show('m1')">+ Channel</button>
+    <button onclick="show('m2')">+ Upload</button>
+  </div>
+</header>
+<div class="wrap">
+  <h3>Trending Videos</h3>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="mod" id="m1"><div class="box">
+  <h3>Create Channel</h3><br>
+  <input id="cn" placeholder="Channel Name">
+  <select id="cc">
+    <option value="pk">Pakistan</option><option value="in">India</option><option value="us">United States</option>
+    <option value="gb">UK</option><option value="ae">UAE</option><option value="sa">Saudi Arabia</option>
+  </select>
+  <button class="sec" onclick="hide('m1')">Cancel</button><button onclick="saveCh()">Save</button>
+</div></div>
+<div class="mod" id="m2"><div class="box">
+  <h3>Upload Video</h3><br>
+  <input id="vt" placeholder="Video Title">
+  <input type="file" id="vf" accept="video/*">
+  <input id="vu" placeholder="Or YouTube Link">
+  <button class="sec" onclick="hide('m2')">Cancel</button><button onclick="addVid()">Publish</button>
+</div></div>
+<div class="mod" id="m3"><div class="box">
+  <h3>Download Quality</h3>
+  <p id="dlT" style="color:#aaa;font-size:13px;margin:6px 0 12px"></p>
+  <div class="qopt" onclick="dl('1080p HD')"><b>1080p Full HD</b><span>MP4</span></div>
+  <div class="qopt" onclick="dl('720p HD')"><b>720p HD</b><span>MP4</span></div>
+  <div class="qopt" onclick="dl('480p SD')"><b>480p SD</b><span>MP4</span></div>
+  <div class="qopt" onclick="dl('MP3 Audio')"><b>MP3 Audio</b><span>AUDIO</span></div>
+  <p id="dlM" style="color:#4caf50;font-size:13px;margin:8px 0"></p>
+  <button class="sec" style="width:100%" onclick="hide('m3')">Close</button>
+</div></div>
+<script>
+var flg={
+  pk:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#01411C"/><rect width="7.5" height="20" fill="#fff"/><circle cx="19" cy="10" r="5" fill="#fff"/><circle cx="20.5" cy="8.8" r="4.2" fill="#01411C"/><polygon points="21,6.5 21.6,8.2 23.3,8.2 21.9,9.2 22.4,10.9 21,9.9 19.6,10.9 20.1,9.2 18.7,8.2 20.4,8.2" fill="#fff"/></svg>',
+  in:'<svg viewBox="0 0 30 20"><rect width="30" height="6.6" fill="#FF9933"/><rect y="6.6" width="30" height="6.8" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width="0.7"/></svg>',
+  us:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#B22234"/><rect y="3" width="30" height="2.5" fill="#fff"/><rect y="8" width="30" height="2.5" fill="#fff"/><rect y="13" width="30" height="2.5" fill="#fff"/><rect y="17.5" width="30" height="2.5" fill="#fff"/><rect width="13" height="11" fill="#3C3B6E"/></svg>',
+  gb:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="3.5"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="1.8"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="5.5"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.2"/></svg>',
+  ae:'<svg viewBox="0 0 30 20"><rect x="7" width="23" height="6.6" fill="#00732F"/><rect x="7" y="6.6" width="23" height="6.8" fill="#fff"/><rect x="7" y="13.4" width="23" height="6.6" fill="#000"/><rect width="7.5" height="20" fill="#FF0000"/></svg>',
+  sa:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#006C35"/><rect x="7" y="14" width="16" height="1.5" fill="#fff"/><rect x="8" y="7" width="14" height="3.5" fill="#fff" rx="1"/></svg>'
+};
+var def=[
+  {t:"GTA Vice City Gameplay",u:"https://googleapis.com",tp:"mp4",c:"Faisalabad Gamer",cd:"pk",l:12,s:150,is:false,cm:[{u:"Hamza",t:"Zabardast!"}]},
+  {t:"Open World Games 2026",u:"https://googleapis.com",tp:"mp4",c:"Tech World",cd:"us",l:45,s:890,is:false,cm:[{u:"Alex",t:"Nice!"}]}
+];
+var list=JSON.parse(localStorage.getItem('pt2'))||def,ch=JSON.parse(localStorage.getItem('myCh'))||null,sn=localStorage.getItem('sName')||'PAKTube',di=0;
+document.title=sn;sLogo.innerText=sn;
+function ren(){var n=prompt("Tube Name:",sn);if(n&&n.trim()){sn=n.trim();localStorage.setItem('sName',sn);document.title=sn;sLogo.innerText=sn}}
+function show(i){document.getElementById(i).style.display='flex'}
+function hide(i){document.getElementById(i).style.display='none'}
+function save(){localStorage.setItem('pt2',JSON.stringify(list.filter(function(x){return x.u.indexOf('blob:')!==0})))}
+function draw(){
+  if(ch)bdg.innerHTML=ch.name+' <span class="flg">'+(flg[ch.code]||'')+'</span>';
+  var f=q.value.toLowerCase(),h='';
+  list.forEach(function(v,i){
+    if(f&&v.t.toLowerCase().indexOf(f)<0&&v.c.toLowerCase().indexOf(f)<0)return;
+    var m=v.tp==='mp4'?'<video class="vid" controls src="'+v.u+'"></video>':'<iframe class="vid" src="'+v.u+'" allowfullscreen></iframe>';
+    var cm='';v.cm.forEach(function(x){cm+='<div><b>'+x.u+':</b> '+x.t+'</div>'});
+    h+='<div class="card">'+m+'<div class="info"><div class="title">'+v.t+'</div><div class="row"><div class="chl"><div class="av">'+v.c[0]+'</div><span>'+v.c+'</span><span class="flg">'+(flg[v.cd]||'')+'</span></div><button class="sub '+(v.is?'on':'')+'" onclick="sub('+i+')">'+(v.is?'Subscribed':'Subscribe')+' ('+v.s+')</button></div><div class="acts"><button class="abtn" onclick="lik('+i+')">👍 '+v.l+'</button><button class="abtn" onclick="tog('+i+')">💬 '+v.cm.length+'</button><button class="abtn" onclick="odl('+i+')">⬇ Download</button></div><div class="cbox" id="cb'+i+'"><div class="crow"><input id="ci'+i+'" placeholder="Comment..."><button onclick="acm('+i+')">Post</button></div><div class="clist">'+cm+'</div></div></div></div>';
+  });
+  grid.innerHTML=h||'No videos found.';
+}
+function odl(i){di=i;dlT.innerText=list[i].t;dlM.innerText='';show('m3')}
+function dl(ql){var v=list[di];dlM.innerText='Converting to '+ql+'...';var a=document.createElement('a');a.href=v.u;a.download=v.t+'.mp4';a.target='_blank';a.click()}
+function sub(i){var v=list[i];v.is=!v.is;v.s+=v.is?1:-1;save();draw()}
+function lik(i){list[i].l++;save();draw()}
+function tog(i){var b=document.getElementById('cb'+i);b.style.display=b.style.display==='block'?'none':'block'}
+function acm(i){var t=document.getElementById('ci'+i).value.trim();if(!t)return;list[i].cm.unshift({u:ch?ch.name:'Guest',t:t});save();draw();document.getElementById('cb'+i).style.display='block'}
+function saveCh(){var n=cn.value.trim();if(!n)return alert("Enter name!");ch={name:n,code:cc.value};localStorage.setItem('myCh',JSON.stringify(ch));hide('m1');draw()}
+function addVid(){
+  if(!ch){hide('m2');alert("Create channel first!");return show('m1')}
+  var t=vt.value.trim(),f=vf.files[0],u=vu.value.trim();
+  if(!t)return alert("Enter title!");
+  if(f)list.unshift({t:t,u:URL.createObjectURL(f),tp:'mp4',c:ch.name,cd:ch.code,l:0,s:1,is:false,cm:[]});
+else if(u){
+    var id = u.indexOf('v=') > -1 ? u.split('v=')[1].split('&')[0] : '';
+    var vidUrl = id ? ('https://youtube.com' + id) : u;
+    list.unshift({t:t, u:vidUrl, tp:'yt', c:ch.name, cd:ch.code, l:0, s:1, is:false, cm:[]});
+  }
+  else return alert("Select file or link!");
+  save();hide('m2');draw();
+}
+draw();
+</script>
+</body>
+</html>
